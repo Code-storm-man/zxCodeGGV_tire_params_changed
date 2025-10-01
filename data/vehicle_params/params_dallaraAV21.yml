@@ -313,7 +313,7 @@ tire_params:
   p_Ky_1: -44.68  # max lateral stiffness coefficient
   p_Ky_2: 2.269  # max lateral stiffness coefficient
   lambda_mu_y: 1  # lateral scaling factor
-  N_0: 3114  # nominal load
+  N_0: 4000  # nominal load
   N_max: 10241.6  # maximum allowed wheel load
   kappa_max: 1.5  # maximum longitudinal slip
-  lambda_max: 1.6  # maximum longitudinal slip
+  lambda_max: 1.5  # maximum longitudinal slip

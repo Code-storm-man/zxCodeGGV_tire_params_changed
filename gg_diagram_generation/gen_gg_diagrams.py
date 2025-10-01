@@ -1243,6 +1243,7 @@ from matplotlib import pyplot as plt
 import multiprocessing
 from joblib import Parallel, delayed
 import tqdm
+import pandas as pd
 
 # settings
 vehicle_name = 'dallaraAV21'
@@ -1411,6 +1412,16 @@ def calc_gg_points(V, g_force, alpha_list):
         lambda_rr_s,
     )
 
+    # 定义变量名列表，用于CSV表头
+    variable_names = [
+        "a_x_n", "a_y_n", "u_n", "v_n", "omega_z_n", "delta_n",
+        "N_fl_n", "N_fr_n", "N_rl_n", "N_rr_n",
+        "F_x_n", "F_x_fl_n", "F_x_fr_n", "F_x_rl_n", "F_x_rr_n",
+        "F_y_fl_n", "F_y_fr_n", "F_y_rl_n", "F_y_rr_n",
+        "kappa_fl_n", "kappa_fr_n", "kappa_rl_n", "kappa_rr_n",
+        "lambda_fl_n", "lambda_fr_n", "lambda_rl_n", "lambda_rr_n"
+    ]
+
     # distribution of total driving force
     k_t_braking = 1.0 / (1.0 + vehicle_params["gamma"])
     k_t_diff = 1.0 - k_t_braking
@@ -1530,7 +1541,11 @@ def calc_gg_points(V, g_force, alpha_list):
     ay_points = []
     beta_points = []
     x_opt_list = []
-    for alpha in alpha_list:
+
+    # 用于存储所有优化结果的列表
+    all_x_opt_data = []
+    # for alpha in alpha_list:
+    for alpha_idx, alpha in enumerate(alpha_list):
         # constraints
         g = []
         lbg = []
@@ -1753,8 +1768,30 @@ def calc_gg_points(V, g_force, alpha_list):
             ay_points.append(x_opt["x"][1] * a_y_s)
             beta_points.append(arctan(abs(x_opt["x"][3] * v_s) / abs(x_opt["x"][2] * u_s)))
             x_opt_list.append(np.array(x0))
+
+            # 将优化结果保存到列表中
+            x_opt_values = [float(val) for val in x_opt["x"].full().flatten()]
+            # 添加额外信息：速度V, 重力g_force, 角度alpha
+            x_opt_values.extend([V, g_force, alpha])
+            all_x_opt_data.append(x_opt_values)
         else:
             pass  # print(f"No solution for V={V}, g={g_force}, alpha={alpha}.")
+
+        # 导出优化结果到CSV文件
+        if all_x_opt_data:
+            # 创建输出目录
+            output_dir = "gg_opt_variables"
+            if not os.path.exists(output_dir):
+                os.makedirs(output_dir)
+
+            # 扩展变量名列表，添加V, g_force, alpha
+            extended_variable_names = variable_names + ["V", "g_force", "alpha"]
+
+            # 创建DataFrame并保存为CSV
+            df = pd.DataFrame(all_x_opt_data, columns=extended_variable_names)
+            csv_filename = os.path.join(output_dir, f'x_opt_V{V}_g{g_force}.csv')
+            df.to_csv(csv_filename, index=False)
+            # print(f"优化结果已保存到 {csv_filename}")
 
     return np.array(ax_points), np.array(ay_points), np.array(beta_points)
 

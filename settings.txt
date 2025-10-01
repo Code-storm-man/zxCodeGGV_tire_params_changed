@@ -1,0 +1,15 @@
+在pycharm终端里面创建
+// conda环境的创建
+conda create -n racing_line_env python=3.10.6
+
+conda activate racing_line_env
+
+pip install numpy==1.24.2 casadi==3.5.6rc2 matplotlib==3.7.1 joblib==1.2.0 PyYAML==6.0 tqdm==4.65.0 scipy==1.10.1 pandas==1.5.3
+
+先运行gg_diagram_generation里面的gen_gg_diagrams.py文件
+然后运行该文件夹里面的gen_diamond_representation.py文件
+最后生成plot_gg_diagrams.py文件即可得到需要的ggv图
+
+关于数据处理文件部分
+跳转到processed_velocity_frame文件夹里面
+首先运行process_velocity_frame.py文件
